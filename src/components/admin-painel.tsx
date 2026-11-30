@@ -6985,10 +6985,64 @@ function imprimirCapas(lista: ProcessoAdmin[], volumes: Record<string, number> =
 }
 
 function finalidadeDoObjeto(objeto: string) {
-  const base = objeto.replace(/\s+/g, " ").trim();
-  if (!base) return "";
-  const texto = base.replace(/[.:;,\-–—]+$/g, "").trim().toLocaleUpperCase("pt-BR");
-  return texto.replace(/\s+(DE|DA|DO|DAS|DOS|PARA|COM|EM|E|A|O|À|AO|AS|OS|NA|NO|NAS|NOS)$/u, "").trim();
+  let texto = objeto.replace(/\s+/g, " ").trim();
+  if (!texto) return "";
+  const cortes = [
+    ",",
+    ";",
+    ":",
+    " destinado",
+    " destinada",
+    " destinados",
+    " destinadas",
+    " visando",
+    " a fim de",
+    " conforme",
+    " nos termos",
+    " de acordo com",
+    " para atender",
+    " para uso",
+    " para suprir",
+    " para a ",
+    " para o ",
+    " para os ",
+    " para as ",
+    " com vistas",
+    " em atendimento",
+    " objetivando",
+    " cujo ",
+    " que visa",
+    " instalad",
+    " pertencente",
+    " existente",
+    " localizad",
+  ];
+  const menor = texto.toLocaleLowerCase("pt-BR");
+  let fim = texto.length;
+  for (const marca of cortes) {
+    const em = menor.indexOf(marca);
+    if (em >= 16 && em < fim) fim = em;
+  }
+  texto = texto.slice(0, fim);
+  const inicios = [
+    /^(?:o presente (?:processo|procedimento|contrato) tem por objeto(?:\s+a|\s+o)?)\s+/i,
+    /^(?:objeto\s*:\s*)/i,
+    /^(?:contrata[cç][aã]o de (?:empresa|pessoa jur[ií]dica|sociedade)(?:\s+especializada)?(?:\s+(?:em|na|no|para))?(?:\s+(?:a|o))?(?:\s+presta[cç][aã]o de)?)\s+/i,
+    /^(?:presta[cç][aã]o de servi[cç]os de)\s+/i,
+  ];
+  for (const regra of inicios) texto = texto.replace(regra, "");
+  texto = texto.replace(/^(?:a|o|as|os)\s+/i, "");
+  texto = texto.replace(/\s*\([^)]*\)\s*/g, " ");
+  texto = texto.replace(/[.:;,\-–—]+$/g, "").replace(/\s+/g, " ").trim();
+  const palavras = texto.split(" ").filter(Boolean);
+  if (palavras.length > 14) {
+    const finais = new Set(["de", "da", "do", "das", "dos", "para", "com", "em", "e", "a", "o", "as", "os", "na", "no", "que", "por"]);
+    let quantidade = 12;
+    while (quantidade > 6 && finais.has(palavras[quantidade - 1].toLocaleLowerCase("pt-BR"))) quantidade -= 1;
+    texto = palavras.slice(0, quantidade).join(" ");
+  }
+  texto = texto.toLocaleUpperCase("pt-BR");
+  return texto.replace(/\s+(DE|DA|DO|DAS|DOS|PARA|COM|EM|E|A|O|À|AO|AS|OS|NA|NO|NAS|NOS|QUE|POR)$/u, "").trim();
 }
 
 function Info({ rotulo, valor, largo, justificar, copiar, extra }: { rotulo: string; valor: string; largo?: boolean; justificar?: boolean; copiar?: boolean; extra?: ReactNode }) {
