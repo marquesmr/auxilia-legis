@@ -3911,8 +3911,8 @@ function PainelDocumentos({
       {editorAberto && tipoDoc ? (
         <div className="flex h-[calc(100dvh-8.5rem)] flex-col overflow-hidden">
           <p className="shrink-0 text-sm text-ink">{catalogoDocs.find((item) => item.tipo === tipoDoc)?.rotulo}</p>
-          <div className="mt-3 grid min-h-0 flex-1 items-stretch gap-4 lg:grid-cols-2">
-            <div className="min-h-0 overflow-hidden rounded-[1.75rem] border border-pine bg-paper/50 p-4">
+          <div className="mt-3 grid min-h-0 flex-1 items-stretch gap-4 overflow-hidden lg:grid-cols-2">
+            <div className="min-h-0 overflow-y-auto overscroll-contain rounded-[1.75rem] border border-pine bg-paper/50 p-4">
               <div className="flex flex-col gap-3">
                 <label className="flex flex-col gap-1 text-sm font-medium text-ink">
                   Processo
